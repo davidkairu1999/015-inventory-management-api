@@ -1,0 +1,50 @@
+PROJECT 015 — ACTUAL INSTALLED SYNTHETIC HTTP DEMONSTRATION
+Loopback only. UTC timestamps are actual observations, not benchmarks.
+
+GET /health
+HTTP 200
+{"status": "ok"}
+
+POST /products {"sku": " demo-01 ", "name": "Demo item", "quantity": 2}
+HTTP 201
+{"created_at": "2026-12-02T06:56:09.517949Z", "id": 1, "name": "Demo item", "quantity": 2, "sku": "DEMO-01"}
+
+GET /products/1/movements
+HTTP 200
+{"items": [{"adjustment": 2, "created_at": "2026-12-02T06:56:09.517949Z", "id": 1, "product_id": 1, "reason": "initial stock", "resulting_quantity": 2}], "limit": 20, "offset": 0, "total": 1}
+
+POST /products/1/movements {"adjustment": 3, "reason": "Synthetic restock"}
+HTTP 201
+{"adjustment": 3, "created_at": "2026-12-02T06:56:09.521391Z", "id": 2, "product_id": 1, "reason": "Synthetic restock", "resulting_quantity": 5}
+
+POST /products/1/movements {"adjustment": -2, "reason": "Synthetic allocation"}
+HTTP 201
+{"adjustment": -2, "created_at": "2026-12-02T06:56:09.522845Z", "id": 3, "product_id": 1, "reason": "Synthetic allocation", "resulting_quantity": 3}
+
+POST /products/1/movements {"adjustment": -4, "reason": "Insufficient stock example"}
+HTTP 409
+{"error": {"code": "conflict", "message": "Stock adjustment exceeds allowed quantity."}}
+
+GET /products/1
+HTTP 200
+{"created_at": "2026-12-02T06:56:09.517949Z", "id": 1, "name": "Demo item", "quantity": 3, "sku": "DEMO-01"}
+
+PATCH /products/1 {"name": "Demo item revised"}
+HTTP 200
+{"created_at": "2026-12-02T06:56:09.517949Z", "id": 1, "name": "Demo item revised", "quantity": 3, "sku": "DEMO-01"}
+
+PATCH /products/1 {"quantity": 100}
+HTTP 422
+{"error": {"code": "invalid_request", "message": "Request validation failed."}}
+
+POST /products {"sku": "demo-01", "name": "Duplicate"}
+HTTP 409
+{"error": {"code": "conflict", "message": "SKU already exists."}}
+
+POST /products/1/movements {"adjustment": 0, "reason": "No change"}
+HTTP 422
+{"error": {"code": "invalid_request", "message": "Request validation failed."}}
+
+GET /products/99999
+HTTP 404
+{"error": {"code": "not_found", "message": "Product not found."}}
